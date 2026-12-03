@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent, type FormEvent, type ReactNode } from 'react'
 import { toPng } from 'html-to-image'
 import {
-  ArrowLeft, BarChart3, Check, ChevronLeft, ChevronRight, CircleHelp, Clapperboard,
-  Database, Download, Eye, FileArchive, FileJson, Github, ImageDown, Info, Keyboard, Layers3,
+  ArrowLeft, Check, ChevronLeft, ChevronRight, CircleHelp, Clapperboard,
+  Database, Download, FileArchive, FileJson, Github, ImageDown, Info, Keyboard, Layers3,
   LockKeyhole, Menu, MessageSquare, Music2, Pause, Play, Plus, RotateCcw, Search, ShieldCheck,
   SlidersHorizontal, Sparkles, Trash2, Upload, X, Youtube,
 } from 'lucide-react'
@@ -10,6 +10,7 @@ import { computeMetrics, filterPeriod, formatDuration } from './core/analytics'
 import { buildDemoEvents } from './core/demo'
 import { buildStory } from './core/story'
 import { clearSession, loadSession, saveSession } from './core/storage'
+import { useHomeMotion } from './motion/useHomeMotion'
 import type { ImportReport, ImportResult, NormalizedEvent, SourceId, StoryCardData, ThemeId } from './types'
 
 type Route = 'home' | 'platforms' | 'import' | 'dashboard' | 'studio' | 'privacy'
@@ -166,73 +167,112 @@ function Header({ route, hasData, mobileMenu, setMobileMenu }: { route: Route; h
 }
 
 function Home({ onDemo, onImport }: { onDemo: () => void; onImport: (source: SourceId) => void }) {
-  return <>
-    <section className="hero section-dark">
-      <div className="hero-grid" aria-hidden="true" />
-      <div className="orb orb-one" aria-hidden="true" /><div className="orb orb-two" aria-hidden="true" />
-      <div className="container hero-layout">
-        <div className="hero-copy reveal">
-          <div className="eyebrow light"><ShieldCheck aria-hidden="true" />Private by default. Built from your records.</div>
-          <h1>Your entire year.<br /><span>In one story.</span></h1>
-          <p>Import the data you already own. Yearmix calculates the real patterns, turns them into a full-screen recap, and keeps the raw files on your device.</p>
-          <div className="hero-actions">
-            <button className="button button-lime" onClick={() => onImport('chatgpt')}><Upload aria-hidden="true" />Start with ChatGPT</button>
-            <button className="button button-invert" onClick={onDemo}><Play aria-hidden="true" />Try the sample story</button>
+  const homeRef = useRef<HTMLDivElement>(null)
+  useHomeMotion(homeRef)
+  return <div ref={homeRef} className="home2">
+    <section className="hero2">
+      <div className="hero2-grid" aria-hidden="true" />
+      <div className="hero2-glow" aria-hidden="true" />
+      <div className="container hero2-layout">
+        <div className="hero2-copy">
+          <div className="hero2-kicker"><span>2026 REPLAY ENGINE</span><i />No account. No upload.</div>
+          <h1 aria-label="Your year left a signal">
+            <span className="hero2-line"><span>YOUR YEAR</span></span>
+            <span className="hero2-line serif-line"><span>left a</span></span>
+            <span className="hero2-line accent-line"><span>SIGNAL.</span></span>
+          </h1>
+          <p className="hero2-body">You lived it. Your apps kept the receipts. Yearmix turns official exports into one factual, full-screen story—and the raw files never leave your browser.</p>
+          <div className="hero2-actions">
+            <button className="button button-lime" onClick={() => onImport('chatgpt')}><Upload aria-hidden="true" />Build my Yearmix</button>
+            <button className="button button-invert" onClick={onDemo}><Play aria-hidden="true" />Watch the sample</button>
           </div>
-          <div className="hero-proof">
-            <div><LockKeyhole aria-hidden="true" /><span><strong>Local analysis</strong>Files stay in your browser</span></div>
-            <div><Eye aria-hidden="true" /><span><strong>Evidence attached</strong>Every stat has a source</span></div>
+          <div className="hero2-sources" aria-label="Available sources">
+            <span>Works with</span>
+            {platforms.slice(0, 5).map((platform) => <button key={platform.id} onClick={() => onImport(platform.id)} aria-label={`Import ${platform.name}`}>{platform.icon}<span>{platform.name}</span></button>)}
           </div>
         </div>
-        <StoryPreview onDemo={onDemo} />
+        <HeroDeck onDemo={onDemo} />
       </div>
-      <div className="marquee" aria-hidden="true"><div>LISTEN <i /> LEARN <i /> CREATE <i /> PLAY <i /> REMEMBER <i /> LISTEN <i /> LEARN <i /> CREATE <i /> PLAY <i /></div></div>
+      <div className="hero2-scroll" aria-hidden="true"><span>SCROLL TO REMIX</span><i /></div>
+      <div className="kinetic-strip" aria-hidden="true"><div>LISTEN <i /> LEARN <i /> CREATE <i /> PLAY <i /> REMEMBER <i /> LISTEN <i /> LEARN <i /> CREATE <i /> PLAY <i /> REMEMBER <i /></div></div>
     </section>
 
-    <section className="section-light platform-strip">
-      <div className="container">
-        <div className="section-heading split-heading"><div><div className="eyebrow">Pick a source</div><h2>Start with one.<br />Mix in the rest.</h2></div><p>Each importer knows what its file can prove, what it cannot, and which story cards it can safely create.</p></div>
-        <div className="platform-row">
-          {platforms.slice(0, 5).map((platform) => <button key={platform.id} className="platform-pill" onClick={() => onImport(platform.id)} style={{ '--platform': platform.accent } as React.CSSProperties}><span>{platform.icon}</span><b>{platform.name}</b><small>{platform.status}</small></button>)}
+    <section className="signal-story" aria-label="How Yearmix works">
+      <div className="signal-stage">
+        <div className="signal-index" aria-hidden="true"><span>01</span><i /><span>03</span></div>
+        <div className="signal-visual" aria-hidden="true">
+          <div className="signal-orbit signal-orbit-primary" />
+          <div className="signal-orbit signal-orbit-secondary" />
+          <div className="signal-center"><span>Y</span></div>
+          <div className="signal-record signal-record-one"><small>OCTOBER</small><strong>62</strong><span>prompts</span></div>
+          <div className="signal-record signal-record-two"><small>LONGEST RUN</small><strong>17</strong><span>days</span></div>
         </div>
-        <button className="text-link" onClick={() => navigate('platforms')}>See formats and coverage <ChevronRight aria-hidden="true" /></button>
+        <div className="signal-copy">
+          <article className="signal-copy-step"><span>THE INPUT</span><h2>Bring the<br /><em>receipts.</em></h2><p>Drop in the official ZIP, JSON or CSV. A dedicated browser worker reads only the supported records.</p></article>
+          <article className="signal-copy-step"><span>THE PROOF</span><h2>Numbers that<br /><em>hold up.</em></h2><p>Every count has coverage, provenance and a definition. Missing duration stays missing. Partial data says so.</p></article>
+          <article className="signal-copy-step"><span>THE PAYOFF</span><h2>Then make it<br /><em>feel alive.</em></h2><p>Turn measured patterns into a cinematic recap, customize the world, and export only the fields you approve.</p></article>
+        </div>
+        <div className="signal-rail" aria-hidden="true"><span>IMPORT</span><span>PROVE</span><span>PLAY</span></div>
       </div>
     </section>
 
-    <section className="section-dark how-section">
+    <section className="receipt-section">
+      <div className="receipt-intro container" data-reveal>
+        <span className="section-tag">THE SOURCE MIX</span>
+        <h2>Every app leaves a<br /><em>different kind of receipt.</em></h2>
+        <p>Yearmix does not flatten unlike things into a fake total. Each adapter understands its own evidence, then the story combines only what can honestly be compared.</p>
+      </div>
+      <div className="receipt-viewport">
+        <div className="receipt-track" data-stagger>
+          {platforms.map((platform, index) => <button key={platform.id} className={`receipt-card receipt-card-${index + 1}`} onClick={() => onImport(platform.id)} style={{ '--platform': platform.accent } as React.CSSProperties}>
+            <span className="receipt-number">0{index + 1}</span>
+            <span className="receipt-icon">{platform.icon}</span>
+            <span className="receipt-name">{platform.name}</span>
+            <span className="receipt-format">{platform.formats}</span>
+            <span className="receipt-status"><i />{platform.status}</span>
+          </button>)}
+        </div>
+      </div>
+      <div className="container receipt-action" data-reveal><button className="text-link" onClick={() => navigate('platforms')}>Explore every supported format</button></div>
+    </section>
+
+    <section className="proof2-section">
       <div className="container">
-        <div className="section-heading"><div className="eyebrow light">How it works</div><h2>Three moves.<br />No mystery math.</h2></div>
-        <div className="steps-grid">
-          <article className="step-card lime"><span>01</span><FileArchive aria-hidden="true" /><h3>Bring the export</h3><p>Choose a platform and drop in its official ZIP, JSON or CSV. Yearmix validates the format before counting anything.</p></article>
-          <article className="step-card lavender"><span>02</span><BarChart3 aria-hidden="true" /><h3>Inspect the evidence</h3><p>Review coverage, skipped records, dates and limitations. The calculation layer stays separate from the story.</p></article>
-          <article className="step-card peach"><span>03</span><Sparkles aria-hidden="true" /><h3>Direct the story</h3><p>Pick a period and visual style, reorder the mood, preview safe fields, then export a share card.</p></article>
+        <div className="proof2-heading" data-reveal><span className="section-tag light-tag">A SAMPLE, CLEARLY LABELED</span><h2>The year, seen<br />from four angles.</h2><button className="button button-invert" onClick={onDemo}><Play aria-hidden="true" />Play this story</button></div>
+        <div className="proof2-grid" data-stagger>
+          <article className="proof2-card proof2-lime"><span>RECORDED MOMENTS</span><strong>550</strong><p>Across four fictional source exports.</p><div className="proof2-bars" aria-hidden="true">{[35, 72, 48, 92, 58, 80, 64, 100, 75, 88].map((height, index) => <i key={index} style={{ height: `${height}%` }} />)}</div></article>
+          <article className="proof2-card proof2-type"><span>YOUR PATTERN</span><h3>The<br /><em>Ritualist.</em></h3><p>Small repetitions made the shape of the year.</p></article>
+          <article className="proof2-card proof2-streak"><span>LONGEST STREAK</span><strong>220<small>days</small></strong><div aria-hidden="true">{Array.from({ length: 28 }, (_, index) => <i key={index} />)}</div></article>
+          <article className="proof2-card proof2-privacy"><LockKeyhole aria-hidden="true" /><h3>Raw data<br />stays home.</h3><p>The sample is fictional. Your real files stay in your browser.</p></article>
         </div>
       </div>
     </section>
 
-    <section className="section-light trust-section">
-      <div className="container trust-layout">
-        <div className="trust-art" aria-hidden="true"><div className="big-lock"><LockKeyhole /></div><span className="trust-tag tag-one">NO UPLOAD</span><span className="trust-tag tag-two">YOUR FILES</span><span className="trust-tag tag-three">YOUR CALL</span></div>
-        <div className="trust-copy"><div className="eyebrow">Privacy that can be explained</div><h2>The raw story stays with you.</h2><p>Yearmix parses supported exports in a browser worker. It does not send conversation text, viewing history or listening history to a server. Optional local saving stores derived records only after you switch it on.</p><ul className="check-list"><li><Check />No account needed for the first recap</li><li><Check />No trackers on import or story screens</li><li><Check />One control clears the local session</li><li><Check />Share cards exclude raw text by default</li></ul><button className="button button-dark" onClick={() => navigate('privacy')}>Read the privacy model</button></div>
+    <section className="manifesto-section">
+      <div className="manifesto-word" aria-hidden="true">LOCAL</div>
+      <div className="container manifesto-layout">
+        <div className="manifesto-stamp" data-reveal><LockKeyhole aria-hidden="true" /><span>NOTHING<br />TO HIDE<br />BECAUSE<br />NOTHING<br />LEAVES.</span></div>
+        <div className="manifesto-copy" data-reveal><span className="section-tag">PRIVACY WITHOUT THE PERFORMANCE</span><h2>Your history is<br /><em>not our inventory.</em></h2><p>Parsing happens in a separate browser worker. There are no analytics trackers on the import or story screens. Saving is opt-in. Deletion is one click.</p><ul><li><Check />No signup before the first recap</li><li><Check />No raw text in share cards</li><li><Check />No invented metrics</li></ul><button className="button button-dark" onClick={() => navigate('privacy')}>See exactly how it works</button></div>
       </div>
     </section>
 
-    <section className="final-cta section-dark"><div className="container"><div className="cta-shape" aria-hidden="true" /><div><div className="eyebrow light">Your records already tell a story</div><h2>Make the year make sense.</h2><p>Start with one export. Add another when you are ready.</p></div><button className="button button-lime" onClick={() => onImport('chatgpt')}><Upload />Build my Yearmix</button></div></section>
+    <section className="finale2-section">
+      <div className="finale2-orbit" aria-hidden="true"><i /><i /><i /></div>
+      <div className="container" data-reveal><span className="section-tag light-tag">YOUR YEAR IS ALREADY THERE</span><h2>Press<br /><em>play.</em></h2><p>Start with one official export. Add the rest when the story asks for more.</p><div><button className="button button-lime" onClick={() => onImport('chatgpt')}><Upload aria-hidden="true" />Start with ChatGPT</button><button className="button button-invert" onClick={onDemo}><Play aria-hidden="true" />Watch sample</button></div></div>
+    </section>
     <Footer />
-  </>
+  </div>
 }
 
-function StoryPreview({ onDemo }: { onDemo: () => void }) {
-  return <div className="story-preview-wrap reveal delay" onClick={onDemo} role="button" tabIndex={0} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') onDemo() }} aria-label="Play sample Yearmix story">
-    <div className="preview-card preview-back-one"><span>62</span><small>prompts in October</small></div>
-    <div className="preview-card preview-back-two"><span>17</span><small>days straight</small></div>
-    <div className="preview-card preview-front">
-      <div className="preview-top"><span>SAMPLE STORY</span><span>1 / 7</span></div>
-      <div className="preview-ring"><div><small>YOUR YEAR</small><strong>2026</strong></div></div>
-      <div><p>Every search.<br />Every late night.<br /><b>One mix.</b></p></div>
-      <button className="preview-play" aria-label="Play sample story"><Play fill="currentColor" /></button>
+function HeroDeck({ onDemo }: { onDemo: () => void }) {
+  return <div className="hero2-visual">
+    <div className="mix-deck" onClick={onDemo} role="button" tabIndex={0} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') onDemo() }} aria-label="Play the fictional sample Yearmix story">
+      <div className="mix-card mix-card-a"><span>PEAK MONTH</span><strong>OCT</strong><small>138 recorded moments</small></div>
+      <div className="mix-card mix-card-b"><div className="mix-card-head"><span>YEAR / MIX</span><span>SAMPLE</span></div><div className="mix-disc"><i /><i /><strong>26</strong></div><h2>You were<br /><em>everywhere.</em></h2><span className="mix-card-play" aria-hidden="true"><Play fill="currentColor" /></span></div>
+      <div className="mix-card mix-card-c"><span>YOUR PATTERN</span><strong>THE<br /><em>RITUALIST</em></strong><small>Consistency became the story.</small></div>
+      <div className="mix-card mix-card-d"><span>ACTIVE DAYS</span><strong>220</strong><div aria-hidden="true">{Array.from({ length: 18 }, (_, index) => <i key={index} />)}</div></div>
     </div>
-    <span className="sample-label">Fictional sample data</span>
+    <div className="hero2-sample-label">Fictional sample · tap to play</div>
   </div>
 }
 
